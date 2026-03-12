@@ -1,0 +1,45 @@
+/* Custom styles - range slider, subtitle overlay (Tailwind não cobre) */
+
+.video-range-input {
+  width: 80px;
+  height: 6px;
+  border-radius: 3px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.video-range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.video-range-input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  border: none;
+}
+
+/* Legenda estilo 1: texto com borda (shadow), fundo transparente */
+.subtitle-overlay.sub-style-border {
+  color: #fff;
+  background: transparent !important;
+}
+
+/* Legenda estilo 2: texto com fundo semi-transparente */
+.subtitle-overlay.sub-style-bg {
+  background: transparent !important;
+}
+.subtitle-overlay.sub-style-bg span {
+  padding: 0.25em 0.5em;
+  line-height: 1.6;
+  border-radius: 2px;
+}
