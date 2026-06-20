@@ -20,8 +20,6 @@ import { DEV_TOOLS_ENABLED } from '../src/config/dev-tools'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
-const store = new Store<Record<string, unknown>>()
-
 // Protocolo customizado para vídeos locais (necessário quando a página carrega de localhost)
 protocol.registerSchemesAsPrivileged([
   {
@@ -42,6 +40,8 @@ if (process.platform === 'win32') {
   }
   app.commandLine.appendSwitch('disable-gpu-shader-disk-cache')
 }
+
+const store = new Store<Record<string, unknown>>()
 
 const VIDEO_EXT = ['.mp4', '.mkv', '.webm', '.avi', '.mov']
 
@@ -292,6 +292,30 @@ function setupIpcHandlers(root: ReturnType<typeof createCompositionRoot>) {
     if (!filePath || !fs.existsSync(filePath)) return null
     const stat = fs.statSync(filePath)
     return { size: stat.size }
+  })
+
+  /** Retorna o codec do stream de vídeo (ex: h264, hevc) para diagnóstico de playback */
+  ipcMain.handle('media-player:get-video-codec', async (_e, filePath: string) => {
+    if (!filePath || !fs.existsSync(filePath)) return null
+    try {
+      const stdout = await runFfprobe([
+        '-v',
+        'quiet',
+        '-print_format',
+        'json',
+        '-show_streams',
+        '-select_streams',
+        'v:0',
+        filePath,
+      ])
+      const data = JSON.parse(stdout) as {
+        streams?: Array<{ codec_name?: string; codec_long_name?: string }>
+      }
+      const stream = data.streams?.[0]
+      return stream?.codec_name ?? null
+    } catch {
+      return null
+    }
   })
 
   // Settings

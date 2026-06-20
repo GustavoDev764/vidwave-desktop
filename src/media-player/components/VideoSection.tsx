@@ -1,8 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { toast } from 'react-toastify';
 import type { UseVideoPlayerReturn } from '@app/media-player/hooks/useVideoPlayer';
 import { ControlIcons } from '@app/media-player/components/ControlIcons';
 import { SubtitleTrackSelect } from '@app/media-player/components/SubtitleTrackSelect';
-import { getFileStats } from '@app/services/media-player/media-player.ipc-renderer';
+import {
+  getFileStats,
+  getVideoCodec,
+} from '@app/services/media-player/media-player.ipc-renderer';
 
 function formatDurationHms(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '0s';
@@ -75,6 +79,49 @@ export function VideoSection({ player, isFullscreen, onFullscreenToggle }: Video
   const configMenuRef = useRef<HTMLDivElement>(null);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [fileSize, setFileSize] = useState<number | null>(null);
+
+  const handleVideoError = useCallback(
+    async (e: React.SyntheticEvent<HTMLVideoElement, Event>) => {
+      const path = currentItem?.path;
+      if (!path) return;
+      const video = e.currentTarget;
+      const mediaError = video?.error;
+      const code = mediaError?.code;
+      const msg = mediaError?.message ?? '';
+      const codec = await getVideoCodec(path);
+      const unsupportedCodecs = ['hevc', 'h265'];
+      const isUnsupported = codec && unsupportedCodecs.includes(codec.toLowerCase());
+
+      // MEDIA_ERR_ABORTED=1, MEDIA_ERR_NETWORK=2, MEDIA_ERR_DECODE=3, MEDIA_ERR_SRC_NOT_SUPPORTED=4
+      const errLabels: Record<number, string> = {
+        1: 'reprodução abortada',
+        2: 'erro de rede/carregamento',
+        3: 'erro ao decodificar',
+        4: 'formato não suportado',
+      };
+      const errLabel = errLabels[code ?? 0] ?? `erro ${code ?? '?'}`;
+      console.warn('[VidWave] Erro no vídeo:', { code, msg, codec, path, errLabel });
+
+      if (isUnsupported) {
+        toast.error(
+          `Este vídeo usa o codec ${codec?.toUpperCase()} (H.265/HEVC), que não é suportado pelo player. ` +
+            'Converta o vídeo para H.264 (MP4) usando o ffmpeg ou outra ferramenta.',
+          { autoClose: 8000 }
+        );
+      } else if (codec?.toLowerCase() === 'h264') {
+        toast.error(
+          `Vídeo H.264 não carregou (${errLabel}). O codec é suportado — pode ser problema no arquivo ou na estrutura do MP4. ` +
+            'Tente: ffmpeg -i arquivo.mp4 -c copy -movflags +faststart saida.mp4',
+          { autoClose: 10000 }
+        );
+      } else {
+        toast.error(
+          `Não foi possível reproduzir o vídeo (${errLabel}). ${codec ? `Codec: ${codec}` : ''}`
+        );
+      }
+    },
+    [currentItem?.path]
+  );
 
   useEffect(() => {
     if (!currentItem?.path) {
@@ -172,6 +219,7 @@ export function VideoSection({ player, isFullscreen, onFullscreenToggle }: Video
             data-main-video
             preload="metadata"
             className="w-full h-full block"
+            onError={handleVideoError}
           />
           <div
             ref={subtitleOverlayRef as React.Ref<HTMLDivElement>}

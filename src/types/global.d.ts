@@ -17,6 +17,7 @@ declare global {
       writeFile: (path: string, content: string) => Promise<void>
       extractEmbeddedSubtitles: (filePath: string) => Promise<unknown[]>
       getFileStats: (filePath: string) => Promise<{ size: number } | null>
+      getVideoCodec: (filePath: string) => Promise<string | null>
       getPlaylist: () => Promise<{ name: string; path: string }[]>
       savePlaylist: (items: { name: string; path: string }[]) => Promise<void>
     }

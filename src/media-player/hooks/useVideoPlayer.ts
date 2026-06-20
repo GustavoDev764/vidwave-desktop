@@ -388,7 +388,7 @@ export function useVideoPlayer(
       }
       return next
     })
-  }, [])
+  }, [setPlaylist])
 
   const selectFolder = useCallback(async () => {
     const paths = await selectFolderDialog()
@@ -406,7 +406,7 @@ export function useVideoPlayer(
       }
       return next
     })
-  }, [])
+  }, [setPlaylist])
 
   const removeFromPlaylist = useCallback((index: number) => {
     setPlaylist((prev) => {
@@ -419,7 +419,7 @@ export function useVideoPlayer(
       })
       return next
     })
-  }, [setCurrentIndex])
+  }, [setPlaylist, setCurrentIndex])
 
   const moveVideoUp = useCallback(
     (index: number) => {
@@ -433,7 +433,7 @@ export function useVideoPlayer(
         curr === index ? index - 1 : curr === index - 1 ? index : curr
       )
     },
-    [setCurrentIndex]
+    [setPlaylist, setCurrentIndex]
   )
 
   const moveVideoDown = useCallback(
@@ -448,7 +448,7 @@ export function useVideoPlayer(
         curr === index ? index + 1 : curr === index + 1 ? index : curr
       )
     },
-    [setCurrentIndex]
+    [setPlaylist, setCurrentIndex]
   )
 
   const moveVideoToIndex = useCallback(
@@ -468,7 +468,7 @@ export function useVideoPlayer(
         return curr
       })
     },
-    [setCurrentIndex]
+    [setPlaylist, setCurrentIndex]
   )
 
   const importSubtitles = useCallback(async () => {

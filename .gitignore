@@ -20,6 +20,8 @@ release
 out
 coverage
 *.tsbuildinfo
+video
+mp4
 
 # Environment and local config
 .env

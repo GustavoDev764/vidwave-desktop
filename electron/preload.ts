@@ -49,6 +49,8 @@ contextBridge.exposeInMainWorld('mediaPlayerApi', {
     ipcRenderer.invoke('media-player:extract-embedded-subtitles', filePath),
   getFileStats: (filePath: string) =>
     ipcRenderer.invoke('media-player:get-file-stats', filePath),
+  getVideoCodec: (filePath: string) =>
+    ipcRenderer.invoke('media-player:get-video-codec', filePath),
   getPlaylist: () => ipcRenderer.invoke('media-player:get-playlist'),
   savePlaylist: (items: { name: string; path: string }[]) =>
     ipcRenderer.invoke('media-player:save-playlist', items),

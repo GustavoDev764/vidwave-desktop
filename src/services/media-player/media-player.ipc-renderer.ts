@@ -43,6 +43,11 @@ export function getFileStats(filePath: string): Promise<{ size: number } | null>
   return getApi().getFileStats(filePath) as Promise<{ size: number } | null>
 }
 
+/** Retorna o codec do vídeo (ex: h264, hevc) para diagnóstico de playback */
+export function getVideoCodec(filePath: string): Promise<string | null> {
+  return getApi().getVideoCodec(filePath) as Promise<string | null>
+}
+
 export function getPlaylist(): Promise<{ name: string; path: string }[]> {
   return getApi().getPlaylist()
 }
